@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/oswald/500.css";
+@import "@fontsource/oswald/600.css";
+@import "@fontsource/oswald/700.css";
+
+/* ============================================================
+   Karting Coach — themeable design tokens (Tailwind v4).
+   Every component reads these vars, so swapping `data-theme` on
+   <html> re-skins the whole app. Default tokens = "Blueprint".
+   Other looks override under :root[data-theme="…"].
+   ============================================================ */
+@theme {
+  /* fonts (Blueprint = all mono) */
+  --font-display: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* surfaces */
+  --color-bg: #0b1322;
+  --color-surface: #111d31;
+  --color-surface-2: #18273f;
+  --color-line: #2b3e5c;
+  --color-line-strong: #41597f;
+
+  /* text */
+  --color-ink: #e8f0fb;
+  --color-ink-dim: #9db2d2;
+  --color-ink-faint: #647a9e;
+
+  /* semantic data colors */
+  --color-throttle: #46d08a;
+  --color-throttle-soft: #103a22;
+  --color-brake: #ff6052;
+  --color-brake-soft: #3a1311;
+  --color-speed: #5cc6ff;
+  --color-gear: #ffc24d;
+  --color-rpm: #b58bff;
+
+  /* apex types */
+  --color-apex-early: #5cc6ff;
+  --color-apex-late: #ffc24d;
+  --color-apex-geometric: #9db2d2;
+
+  /* accent */
+  --color-accent: #ff5a4d;
+  --color-accent-ink: #160605;
+
+  /* shape + shadow (Blueprint = near-sharp, crisp ring instead of glow) */
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --shadow-glow: 0 0 0 1px var(--color-accent);
+  --shadow-card: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 4%, transparent);
+}
+
+/* ---------- Swiss editorial (light, bone, signal-orange) ---------- */
+:root[data-theme="swiss"] {
+  --font-display: "Space Grotesk Variable", ui-sans-serif, sans-serif;
+  --font-sans: "Space Grotesk Variable", ui-sans-serif, sans-serif;
+  --color-bg: #f3f1ea;
+  --color-surface: #ffffff;
+  --color-surface-2: #e9e5db;
+  --color-line: #d7d2c6;
+  --color-line-strong: #161512;
+  --color-ink: #141310;
+  --color-ink-dim: #4c473d;
+  --color-ink-faint: #8c8675;
+  --color-throttle: #18924a;
+  --color-brake: #e22d00;
+  --color-speed: #0a6cff;
+  --color-gear: #a86f00;
+  --color-rpm: #6d2bd6;
+  --color-apex-early: #0a6cff;
+  --color-apex-late: #a86f00;
+  --color-apex-geometric: #6b6456;
+  --color-accent: #ff3b00;
+  --color-accent-ink: #ffffff;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --shadow-glow: 0 0 0 2px var(--color-accent);
+  --shadow-card: none;
+}
+
+/* ---------- Heritage poster (warm cream, oxblood, condensed) ---------- */
+:root[data-theme="heritage"] {
+  --font-display: "Oswald", ui-sans-serif, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, sans-serif;
+  --color-bg: #efe6d2;
+  --color-surface: #f6efdf;
+  --color-surface-2: #e6dabf;
+  --color-line: #cdbb95;
+  --color-line-strong: #9a7b43;
+  --color-ink: #2a2014;
+  --color-ink-dim: #5b4a33;
+  --color-ink-faint: #897457;
+  --color-throttle: #2e7d32;
+  --color-brake: #9b2226;
+  --color-speed: #1f4d3a;
+  --color-gear: #c0892b;
+  --color-rpm: #6b4e9e;
+  --color-apex-early: #1f4d3a;
+  --color-apex-late: #c0892b;
+  --color-apex-geometric: #897457;
+  --color-accent: #7a1f2b;
+  --color-accent-ink: #f6efdf;
+  --radius-md: 3px;
+  --radius-lg: 5px;
+  --radius-xl: 8px;
+  --shadow-glow: 0 0 0 2px var(--color-accent);
+  --shadow-card: 0 8px 22px -16px rgba(80, 50, 20, 0.6);
+}
+
+/* ---------- FIA timing screen (near-black, mono, sector colors) ---------- */
+:root[data-theme="fia"] {
+  --font-display: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-sans: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-bg: #06080c;
+  --color-surface: #0d1016;
+  --color-surface-2: #151a24;
+  --color-line: #222835;
+  --color-line-strong: #39435c;
+  --color-ink: #eef3fa;
+  --color-ink-dim: #98a3b6;
+  --color-ink-faint: #586377;
+  --color-throttle: #22e36b;
+  --color-brake: #ff2e3e;
+  --color-speed: #4dd2ff;
+  --color-gear: #ffd23f;
+  --color-rpm: #b14bff;
+  --color-apex-early: #4dd2ff;
+  --color-apex-late: #ffd23f;
+  --color-apex-geometric: #b14bff;
+  --color-accent: #22e36b;
+  --color-accent-ink: #04140a;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --shadow-glow: 0 0 0 1px var(--color-accent);
+  --shadow-card: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 4%, transparent);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-wide;
+  }
+  * {
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  /* per-theme background treatments */
+  :root[data-theme="blueprint"] body {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-line) 55%, transparent) 1px,
+      transparent 1.4px
+    );
+    background-size: 24px 24px;
+  }
+  :root[data-theme="fia"] body {
+    background-image: repeating-linear-gradient(
+      0deg,
+      color-mix(in oklab, var(--color-ink) 3%, transparent) 0 1px,
+      transparent 1px 3px
+    );
+  }
+  :root[data-theme="heritage"] body {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-line-strong) 12%, transparent) 0.5px,
+      transparent 0.5px
+    );
+    background-size: 7px 7px;
+  }
+}
+
+/* tabular numerals for live telemetry readouts (no digit jitter) */
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
