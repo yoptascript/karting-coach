@@ -57,16 +57,15 @@ export function useQuizSession(questions: Question[], lapLengthM: number): QuizS
   )
 
   const next = useCallback(() => {
-    setIndex((i) => {
-      const ni = i + 1
-      if (ni >= total) {
-        setFinished(true)
-        return i
-      }
+    // Advance without nesting setState calls inside an updater (React may invoke
+    // an updater more than once, so it must stay a pure index -> index function).
+    if (index + 1 >= total) {
+      setFinished(true)
+    } else {
+      setIndex(index + 1)
       setPhase('answering')
-      return ni
-    })
-  }, [total])
+    }
+  }, [index, total])
 
   const restart = useCallback(() => {
     setItems(initItems(questions))

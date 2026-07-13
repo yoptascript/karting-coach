@@ -16,12 +16,13 @@ interface FeedbackPanelProps {
  */
 export function FeedbackPanel({ result, explanation, finished, onNext }: FeedbackPanelProps) {
   const { correct } = result
+
   return (
     <Panel
       className={cn(correct ? 'border-throttle/40' : 'border-brake/40')}
       bodyClassName="flex flex-col gap-3"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-3" role="status" aria-live="polite">
         <span
           className={cn(
             'flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-lg font-bold',
@@ -51,7 +52,9 @@ export function FeedbackPanel({ result, explanation, finished, onNext }: Feedbac
         </div>
       </div>
 
-      <Button variant="primary" size="lg" onClick={onNext} className="self-end">
+      {/* Focus the advance button so keyboard users aren't stranded when the
+          Submit button unmounts on reveal. */}
+      <Button variant="primary" size="lg" onClick={onNext} className="self-end" autoFocus>
         {finished ? 'See results' : 'Next'}
       </Button>
     </Panel>

@@ -14,6 +14,7 @@ export function ModeToggle() {
       value={mode}
       onChange={setMode}
       size="sm"
+      ariaLabel="Kart type"
     />
   )
 }

@@ -1,10 +1,12 @@
-import type { Archetype, CornerCoaching, Mode } from '@/types/domain'
+import type { Archetype, CornerCoaching, Mode, Units } from '@/types/domain'
 import { Badge } from '@/components/ui/Badge'
 import { cn } from '@/components/ui/cn'
+import { formatSpeed, speedUnitLabel } from '@/lib/format'
 
 interface CornerListItemProps {
   coaching: CornerCoaching
   mode: Mode
+  units: Units
   active: boolean
   onClick: () => void
 }
@@ -23,7 +25,7 @@ const ARCHETYPE_LABEL: Record<Archetype, string> = {
  * One selectable corner row in the coaching list: name, archetype badge,
  * apex type, apex speed and (shifter only) gear. Glows when active.
  */
-export function CornerListItem({ coaching, mode, active, onClick }: CornerListItemProps) {
+export function CornerListItem({ coaching, mode, units, active, onClick }: CornerListItemProps) {
   return (
     <button
       type="button"
@@ -51,10 +53,10 @@ export function CornerListItem({ coaching, mode, active, onClick }: CornerListIt
       <div className="flex shrink-0 items-center gap-4">
         <div className="flex flex-col items-end">
           <span className="tnum font-display text-base leading-none text-speed">
-            {Math.round(coaching.apexSpeed)}
+            {formatSpeed(coaching.apexSpeed, units)}
           </span>
           <span className="text-[10px] uppercase tracking-widest text-ink-faint">
-            km/h
+            {speedUnitLabel(units)}
           </span>
         </div>
         {mode === 'shifter' && (

@@ -26,3 +26,12 @@ export function distanceUnitLabel(units: Units): string {
 export function formatDistance(m: number, units: Units): string {
   return Math.round(toDisplayDistance(m, units)).toString()
 }
+
+/** Lap time as `M:SS.dd` (or `SS.dds` under a minute). */
+export function formatLapTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '—'
+  const m = Math.floor(seconds / 60)
+  const s = seconds - m * 60
+  if (m === 0) return `${s.toFixed(2)}s`
+  return `${m}:${s.toFixed(2).padStart(5, '0')}`
+}

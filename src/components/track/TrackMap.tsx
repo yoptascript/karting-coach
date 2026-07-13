@@ -80,6 +80,8 @@ export function TrackMap({
       ref={svgRef}
       viewBox={`${vb.minX} ${vb.minY} ${vb.width} ${vb.height}`}
       preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label={`Track map of ${track.name}: ${track.corners.length} corners over ${Math.round(track.lapLengthM)} metres, with the ideal racing line and braking points.`}
       className={cn(
         'h-full w-full',
         (interactive || onTrackClick) && 'cursor-crosshair',

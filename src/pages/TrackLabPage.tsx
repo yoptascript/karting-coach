@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useParams, Navigate } from 'react-router-dom'
 import type { Track, Mode, Units } from '@/types/domain'
 import { getTrack } from '@/data'
 import { useSettings } from '@/state/useSettings'
 import { useTelemetry } from '@/hooks/useTelemetry'
 import { useLapPlayback } from '@/hooks/useLapPlayback'
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 import { deriveCoaching } from '@/lib/coaching'
 import { TrackMap } from '@/components/track/TrackMap'
 import { PlaybackControls } from '@/components/track/PlaybackControls'
@@ -12,6 +13,7 @@ import { TelemetryCharts } from '@/components/track/TelemetryCharts'
 import { CoachingPanel } from '@/components/track/CoachingPanel'
 import { Badge } from '@/components/ui/Badge'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { formatLapTime } from '@/lib/format'
 
 const PovView = lazy(() => import('@/components/pov/PovView'))
 
@@ -32,16 +34,34 @@ function Lab({ track, mode, units }: { track: Track; mode: Mode; units: Units })
   const playback = useLapPlayback(samples)
   const coaching = useMemo(() => deriveCoaching(track, mode, samples), [track, mode, samples])
   const [view, setView] = useState<View>('map')
+  const reducedMotion = usePrefersReducedMotion()
+
+  // Warm the (heavy) 3D POV chunk while idle so switching to it feels instant.
+  useEffect(() => {
+    const load = () => void import('@/components/pov/PovView')
+    const idle = window as unknown as {
+      requestIdleCallback?: (cb: () => void) => number
+      cancelIdleCallback?: (handle: number) => void
+    }
+    if (idle.requestIdleCallback) {
+      const handle = idle.requestIdleCallback(load)
+      return () => idle.cancelIdleCallback?.(handle)
+    }
+    const handle = setTimeout(load, 1500)
+    return () => clearTimeout(handle)
+  }, [])
 
   const [activeCornerId, setActiveCornerId] = useState<string | null>(
     track.corners[0]?.id ?? null,
   )
-  const activeRef = useRef(activeCornerId)
-  activeRef.current = activeCornerId
 
-  // Highlight the corner the kart is in / approaching — only on change.
+  // Highlight the corner the kart is in / approaching — only on change. The
+  // subscription depends on the stable `subscribe` callback (not the whole
+  // playback object) so it isn't torn down on every play/pause/speed change.
+  const subscribe = playback.subscribe
   useEffect(() => {
-    return playback.subscribe((f) => {
+    let last: string | null = null
+    return subscribe((f) => {
       const d = f.d
       let pick: string | null = null
       for (const c of track.corners) {
@@ -61,17 +81,20 @@ function Lab({ track, mode, units }: { track: Track; mode: Mode; units: Units })
           }
         }
       }
-      if (pick && pick !== activeRef.current) {
-        activeRef.current = pick
+      if (pick && pick !== last) {
+        last = pick
         setActiveCornerId(pick)
       }
     })
-  }, [playback, track])
+  }, [subscribe, track])
 
-  // Auto-play when entering the POV view so the lap drives itself.
+  // Auto-play once when entering the POV view, unless the user prefers reduced
+  // motion. Depends on the stable `play` callback (not the whole playback
+  // object) so pausing in POV doesn't immediately re-trigger playback.
+  const play = playback.play
   useEffect(() => {
-    if (view === 'pov') playback.play()
-  }, [view, playback])
+    if (view === 'pov' && !reducedMotion) play()
+  }, [view, play, reducedMotion])
 
   const selectCorner = (cid: string) => {
     setActiveCornerId(cid)
@@ -87,7 +110,8 @@ function Lab({ track, mode, units }: { track: Track; mode: Mode; units: Units })
           {track.kind === 'real' ? 'Real circuit' : 'Archetype'}
         </Badge>
         <span className="text-sm text-ink-faint">
-          {track.lapLengthM} m · {track.corners.length} corners
+          {track.lapLengthM} m · {track.corners.length} corners · ideal lap{' '}
+          <span className="tnum text-ink-dim">{formatLapTime(playback.lapTime)}</span>
         </span>
         {track.kind === 'real' && <Badge tone="speed">Illustrative telemetry</Badge>}
         <div className="ml-auto">
@@ -99,6 +123,7 @@ function Lab({ track, mode, units }: { track: Track; mode: Mode; units: Units })
             value={view}
             onChange={setView}
             size="sm"
+            ariaLabel="Track view"
           />
         </div>
       </header>
@@ -130,6 +155,7 @@ function Lab({ track, mode, units }: { track: Track; mode: Mode; units: Units })
                   units={units}
                   playback={playback}
                   coaching={coaching}
+                  reducedMotion={reducedMotion}
                 />
               </Suspense>
             )}

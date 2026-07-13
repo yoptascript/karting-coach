@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { KeyboardEvent } from 'react'
 import type { Mode } from '@/types/domain'
 import { tracks } from '@/data'
 import { useSettings } from '@/state/useSettings'
@@ -32,6 +33,19 @@ export function QuizSetup({ onStart }: QuizSetupProps) {
     onStart(t.id, m)
   }
 
+  // Arrow-key navigation for the track radiogroup (roving selection + focus).
+  const onTrackKeyDown = (e: KeyboardEvent<HTMLElement>, i: number) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1
+      const to = (i + dir + tracks.length) % tracks.length
+      setTrackId(tracks[to].id)
+      e.currentTarget.parentElement
+        ?.querySelectorAll<HTMLElement>('[role="radio"]')
+        ?.[to]?.focus()
+    }
+  }
+
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
@@ -43,18 +57,29 @@ export function QuizSetup({ onStart }: QuizSetupProps) {
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-display text-xs uppercase tracking-widest text-ink-dim">Track</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {tracks.map((t) => {
+        <h2 className="font-display text-xs uppercase tracking-widest text-ink-dim" id="quiz-track-label">Track</h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-labelledby="quiz-track-label">
+          {tracks.map((t, i) => {
             const on = t.id === trackId
             return (
               <Card
                 key={t.id}
                 interactive
                 glow={on}
+                role="radio"
+                aria-checked={on}
+                tabIndex={on ? 0 : -1}
                 onClick={() => setTrackId(t.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setTrackId(t.id)
+                  } else {
+                    onTrackKeyDown(e, i)
+                  }
+                }}
                 className={cn(
-                  'flex flex-col gap-2 p-4',
+                  'flex flex-col gap-2 p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
                   on && 'bg-surface-2',
                 )}
               >
@@ -76,7 +101,7 @@ export function QuizSetup({ onStart }: QuizSetupProps) {
 
       <section className="flex flex-col gap-3">
         <h2 className="font-display text-xs uppercase tracking-widest text-ink-dim">Kart</h2>
-        <SegmentedControl options={MODE_OPTIONS} value={mode} onChange={setMode} />
+        <SegmentedControl options={MODE_OPTIONS} value={mode} onChange={setMode} ariaLabel="Kart type" />
       </section>
 
       <div className="flex flex-wrap gap-3">

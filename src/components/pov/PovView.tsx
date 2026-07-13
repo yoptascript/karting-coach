@@ -208,11 +208,13 @@ function DriveRig({
   playback,
   vmax,
   kartColor,
+  reducedMotion,
 }: {
   tc: TrackCurve
   playback: LapPlayback
   vmax: number
   kartColor: THREE.Color
+  reducedMotion: boolean
 }) {
   const kart = useRef<THREE.Group>(null)
 
@@ -238,10 +240,13 @@ function DriveRig({
     const cam = state.camera as THREE.PerspectiveCamera
     const k = 1 - Math.pow(0.0008, delta)
     cam.position.lerp(_cam, k)
-    cam.position.y += Math.sin(state.clock.elapsedTime * 7) * 0.04 * speedNorm
+    // Skip the speed-linked bob + FOV zoom when the user prefers reduced motion.
+    if (!reducedMotion) {
+      cam.position.y += Math.sin(state.clock.elapsedTime * 7) * 0.04 * speedNorm
+    }
     cam.lookAt(_look)
 
-    const targetFov = 58 + 26 * speedNorm
+    const targetFov = reducedMotion ? 64 : 58 + 26 * speedNorm
     cam.fov += (targetFov - cam.fov) * Math.min(1, delta * 3)
     cam.updateProjectionMatrix()
   })
@@ -364,10 +369,18 @@ interface PovViewProps {
   units: Units
   playback: LapPlayback
   coaching: CornerCoaching[]
+  reducedMotion?: boolean
 }
 
 /** First-person / chase driving view of the ideal lap (lazy-loaded). */
-export default function PovView({ track, mode, units, playback, coaching }: PovViewProps) {
+export default function PovView({
+  track,
+  mode,
+  units,
+  playback,
+  coaching,
+  reducedMotion = false,
+}: PovViewProps) {
   const pal = useMemo(() => readPalette(), [])
   const tc = useMemo(() => buildTrackCurve(track), [track])
   const roadGeo = useMemo(() => buildRoadGeometry(tc), [tc])
@@ -409,7 +422,13 @@ export default function PovView({ track, mode, units, playback, coaching }: PovV
         </mesh>
 
         <Markers tc={tc} coaching={coaching} pal={pal} />
-        <DriveRig tc={tc} playback={playback} vmax={vmax} kartColor={pal.kart} />
+        <DriveRig
+          tc={tc}
+          playback={playback}
+          vmax={vmax}
+          kartColor={pal.kart}
+          reducedMotion={reducedMotion}
+        />
       </Canvas>
 
       <Hud

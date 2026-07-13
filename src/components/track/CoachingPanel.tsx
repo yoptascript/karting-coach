@@ -55,8 +55,20 @@ export function CoachingPanel({
             tone="brake"
           />
           <Stat
-            label="Apex speed"
+            label="Entry"
+            value={formatSpeed(active.entrySpeed, units)}
+            unit={speedLabel}
+            tone="speed"
+          />
+          <Stat
+            label="Apex"
             value={formatSpeed(active.apexSpeed, units)}
+            unit={speedLabel}
+            tone="speed"
+          />
+          <Stat
+            label="Exit"
+            value={formatSpeed(active.exitSpeed, units)}
             unit={speedLabel}
             tone="speed"
           />
@@ -91,6 +103,7 @@ export function CoachingPanel({
             key={c.cornerId}
             coaching={c}
             mode={mode}
+            units={units}
             active={c.cornerId === activeCornerId}
             onClick={() => onSelectCorner(c.cornerId)}
           />

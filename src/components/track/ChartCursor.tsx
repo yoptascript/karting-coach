@@ -17,22 +17,39 @@ interface ChartCursorProps {
  */
 export function ChartCursor({ playback, leftInset, rightInset }: ChartCursorProps) {
   const lineRef = useRef<HTMLDivElement>(null)
+  const widthRef = useRef(0)
+  const progressRef = useRef(0)
 
   useEffect(() => {
     const node = lineRef.current
     if (!node) return
+    const parent = node.parentElement
 
+    // Cache the parent width and refresh it only when it actually changes, so
+    // the 60fps `place` never forces a synchronous layout by reading clientWidth.
     const place = (progress: number) => {
-      const parent = node.parentElement
-      const parentWidth = parent ? parent.clientWidth : 0
-      const plotWidth = parentWidth - leftInset - rightInset
+      progressRef.current = progress
+      const plotWidth = widthRef.current - leftInset - rightInset
       const x = leftInset + progress * (plotWidth > 0 ? plotWidth : 0)
       node.style.transform = `translateX(${x}px)`
     }
 
+    let ro: ResizeObserver | null = null
+    if (parent) {
+      widthRef.current = parent.clientWidth
+      ro = new ResizeObserver((entries) => {
+        widthRef.current = entries[0].contentRect.width
+        place(progressRef.current)
+      })
+      ro.observe(parent)
+    }
+
     place(playback.getFrame().progress)
     const unsubscribe = playback.subscribe((f) => place(f.progress))
-    return unsubscribe
+    return () => {
+      unsubscribe()
+      ro?.disconnect()
+    }
   }, [playback, leftInset, rightInset])
 
   return (

@@ -50,4 +50,23 @@ describe('geometry', () => {
     expect(loopDelta(0, 390, 400)).toBe(10)
     expect(loopDelta(390, 0, 400)).toBe(-10)
   })
+
+  it('interpolates across the wrap segment (last point back to start)', () => {
+    // The final baked point sits at d=300; the wrap segment runs 300->400
+    // from (0,100) back to (0,0). Halfway (d=350) is (0,50).
+    const pWrap = pointAtDistance(line, L, 350)
+    expect(pWrap.x).toBeCloseTo(0)
+    expect(pWrap.y).toBeCloseTo(50)
+  })
+
+  it('keeps loopDelta within (-L/2, L/2] at the antipode', () => {
+    expect(loopDelta(200, 0, 400)).toBe(200) // exactly L/2 stays positive
+    expect(loopDelta(201, 0, 400)).toBe(-199) // just past flips negative
+  })
+
+  it('snaps off-track points to a distance inside the lap', () => {
+    const r = nearestDistanceOnLine(line, L, 260, 130)
+    expect(r.d).toBeGreaterThanOrEqual(0)
+    expect(r.d).toBeLessThanOrEqual(L)
+  })
 })

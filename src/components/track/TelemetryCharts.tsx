@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import {
   Area,
@@ -70,7 +70,13 @@ function cornerMarkers(corners: Corner[]) {
   ])
 }
 
-export function TelemetryCharts({
+/**
+ * Memoized: the three recharts charts are expensive to re-render (hundreds of
+ * points each) and none of their inputs change on corner hover / highlight, so
+ * skip re-rendering unless the telemetry, mode, units, playback or corners
+ * references actually change.
+ */
+export const TelemetryCharts = memo(function TelemetryCharts({
   samples,
   mode,
   units,
@@ -323,7 +329,7 @@ export function TelemetryCharts({
       <ChartCursorOverlay playback={playback} />
     </div>
   )
-}
+})
 
 /**
  * Wraps ChartCursor so the moving line spans the entire stacked-chart column.

@@ -36,9 +36,16 @@ export function QuestionClickTrack({
 }: QuestionClickTrackProps) {
   const [picked, setPicked] = useState<{ x: number; y: number; d: number } | null>(null)
   const vb = track.viewBox
+  const sliderStep = Math.max(1, Math.round(track.lapLengthM / 400))
 
   const handleClick = (d: number, pt: { x: number; y: number }) => {
     if (revealed) return
+    setPicked({ x: pt.x, y: pt.y, d })
+  }
+
+  const setFromDistance = (d: number) => {
+    if (revealed) return
+    const pt = pointAtDistance(track.line, track.lapLengthM, d)
     setPicked({ x: pt.x, y: pt.y, d })
   }
 
@@ -142,6 +149,32 @@ export function QuestionClickTrack({
         )}
       </div>
 
+      {/* Keyboard/touch alternative to clicking the map: scrub the marker along
+          the lap by distance. Arrow keys nudge it one step at a time. */}
+      {!revealed && (
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor={`marker-${question.id}`}
+            className="font-display text-[10px] uppercase tracking-widest text-ink-faint"
+          >
+            Or set the marker by distance{picked ? ` — ${Math.round(picked.d)} m` : ''}
+          </label>
+          <input
+            id={`marker-${question.id}`}
+            type="range"
+            min={0}
+            max={Math.round(track.lapLengthM)}
+            step={sliderStep}
+            value={picked ? Math.round(picked.d) : 0}
+            onChange={(e) => setFromDistance(Number(e.target.value))}
+            aria-label={`Marker position along the lap in metres from the start line. ${question.prompt}`}
+            aria-valuetext={picked ? `${Math.round(picked.d)} metres` : 'not placed'}
+            className="h-2 w-full cursor-pointer rounded-full bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            style={{ accentColor: 'var(--color-accent)' }}
+          />
+        </div>
+      )}
+
       {!revealed ? (
         <Button
           variant="primary"
@@ -149,7 +182,7 @@ export function QuestionClickTrack({
           disabled={!picked}
           onClick={() => picked && onAnswer({ kind: 'clickTrack', d: picked.d })}
         >
-          {picked ? 'Submit' : 'Click the track to place your marker'}
+          {picked ? 'Submit' : 'Click the track or use the slider to place your marker'}
         </Button>
       ) : (
         result && <p className="text-sm text-ink-faint">{result.detail}</p>

@@ -15,7 +15,12 @@ import { QuizSummary } from './QuizSummary'
 interface QuizRunnerProps {
   track: Track
   mode: Mode
+  /** Leave the run and return to the quiz setup screen. */
   onExit: () => void
+  /** Start a fresh random quiz (new track + kart). */
+  onRandom: () => void
+  /** Leave the quiz section entirely for the app home. */
+  onHome: () => void
 }
 
 /**
@@ -23,7 +28,7 @@ interface QuizRunnerProps {
  * set from the shared telemetry, drives it via useQuizSession, and renders the
  * right question card + feedback, falling through to the summary at the end.
  */
-export function QuizRunner({ track, mode, onExit }: QuizRunnerProps) {
+export function QuizRunner({ track, mode, onExit, onRandom, onHome }: QuizRunnerProps) {
   const samples = useTelemetry(track, mode)
   const questions = useMemo(
     () => generateQuiz(track, mode, samples),
@@ -55,8 +60,8 @@ export function QuizRunner({ track, mode, onExit }: QuizRunnerProps) {
         correctCount={session.correctCount}
         items={items}
         onRetry={session.restart}
-        onRandom={onExit}
-        onHome={onExit}
+        onRandom={onRandom}
+        onHome={onHome}
       />
     )
   }

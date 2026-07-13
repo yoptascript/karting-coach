@@ -20,12 +20,19 @@ export function ScoreBar({ index, total, score, results }: ScoreBarProps) {
         <span className="text-ink-faint"> / {total}</span>
       </span>
 
-      <div className="flex flex-1 flex-wrap items-center gap-1.5">
+      <div
+        className="flex flex-1 flex-wrap items-center gap-1.5"
+        role="img"
+        aria-label={`${results.filter((r) => r === true).length} correct, ${results.filter((r) => r === false).length} wrong, ${results.filter((r) => r === null).length} remaining`}
+      >
         {results.map((r, i) => (
+          // Shape encodes the outcome as well as colour: correct/unanswered are
+          // round, wrong is square — so status isn't conveyed by colour alone.
           <span
             key={i}
             className={cn(
-              'h-2.5 w-2.5 rounded-full border transition',
+              'h-2.5 w-2.5 border transition',
+              r === false ? 'rounded-[1px]' : 'rounded-full',
               r === true && 'border-throttle/40 bg-throttle shadow-glow',
               r === false && 'border-brake/40 bg-brake',
               r === null && 'border-line bg-surface-2',

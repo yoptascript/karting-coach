@@ -94,7 +94,12 @@ export function buildTrack(def: TrackDef): Track {
     .map((rc): Corner => {
       const apexD = line[(rc.controlIndex * k) % line.length].d
       const brake = rc.brakeLead ?? 46
-      const tin = rc.turnInLead ?? 20
+      // Turn-in must sit between the braking point and the apex, i.e. you always
+      // finish braking BEFORE you steer. Cap the turn-in lead below the braking
+      // lead so a small brakeLead (fast, light-braking corners) can never push
+      // the braking marker past turn-in — preserving the documented ordering
+      // brakingPoint < turnIn < apex < trackOut on every corner.
+      const tin = Math.max(3, Math.min(rc.turnInLead ?? 20, brake - 4))
       const tout = rc.trackOutLead ?? 26
       return {
         id: rc.id,

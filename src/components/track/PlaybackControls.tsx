@@ -60,7 +60,7 @@ export function PlaybackControls({ playback }: PlaybackControlsProps) {
         defaultValue={0}
         aria-label="Lap position"
         onChange={(e) => playback.seekToProgress(Number(e.target.value) / 1000)}
-        className="lap-scrubber h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-surface-2 outline-none"
+        className="lap-scrubber h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         style={{ accentColor: 'var(--color-accent)' }}
       />
 
@@ -70,6 +70,7 @@ export function PlaybackControls({ playback }: PlaybackControlsProps) {
         onChange={playback.setSpeed}
         size="sm"
         className="shrink-0"
+        ariaLabel="Playback speed"
       />
 
       <style>{`
